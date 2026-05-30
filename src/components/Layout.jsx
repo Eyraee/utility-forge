@@ -1,13 +1,30 @@
 // src/components/Layout.jsx
-import WelcomeModal from './WelcomeModal';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import CommandPalette from './CommandPalette'; // <-- IMPORT ADDED
+import CommandPalette from './CommandPalette';
+import WelcomeModal from './WelcomeModal';
 import { 
   Image, ImageMinus, Sparkles, FileText, FileDown, ShieldCheck, Zap,
   Droplets, Flame, Trees, Moon, Cloud, Star, Wind, Palette, Menu, X, Mail, Shield, 
-  MessageSquare, ChevronDown, ChevronUp, CheckCircle2, Search
+  MessageSquare, ChevronDown, ChevronUp, CheckCircle2, Search, Coffee, User
 } from 'lucide-react';
+
+// --- NATIVE BRAND ICONS (Since Lucide removed them) ---
+const GithubIcon = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.2c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+    <path d="M9 18c-4.51 2-5-2-7-2" />
+  </svg>
+);
+
+const LinkedinIcon = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+    <rect x="2" y="9" width="4" height="12" />
+    <circle cx="4" cy="4" r="2" />
+  </svg>
+);
+// -----------------------------------------------------
 
 const THEMES = [
   { 
@@ -90,8 +107,6 @@ export default function Layout() {
   const [themeId, setThemeId] = useState(() => localStorage.getItem('forge-theme') || 'pastel');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false);
-  
-  // NEW: State to control the Command Palette globally
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   let activeTheme = THEMES.find(t => t.id === themeId);
@@ -187,7 +202,6 @@ export default function Layout() {
         <header className={`md:hidden flex items-center justify-between p-4 z-40 border-b backdrop-blur-xl ${activeTheme.sidebar}`}>
           <Logo />
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* NEW MOBILE SEARCH BUTTON */}
             <button onClick={() => setIsSearchOpen(true)} className="p-2.5 rounded-2xl bg-black/20 hover:bg-black/40 text-white transform active:scale-90 transition-all shadow-sm">
               <Search className={`w-4 h-4 ${activeTheme.iconActive}`} />
             </button>
@@ -242,7 +256,6 @@ export default function Layout() {
               <ThemeSelector />
             </div>
 
-            {/* NEW DESKTOP FAKE SEARCH BUTTON */}
             <button 
               onClick={() => setIsSearchOpen(true)} 
               className={`flex items-center justify-between w-full px-4 py-3 rounded-2xl border transition-all duration-300 transform active:scale-95 shadow-sm hover:shadow-md ${activeTheme.border} bg-black/10 hover:bg-black/20 text-left`}
@@ -290,36 +303,59 @@ export default function Layout() {
               <Outlet />
             </div>
 
-            <footer className={`mt-auto border-t py-8 px-4 md:px-8 backdrop-blur-md ${activeTheme.border} bg-black/10`}>
-              <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-                <div className="flex flex-col items-center md:items-start group cursor-pointer">
-                  <div className="flex items-center gap-2 mb-2 transform group-hover:scale-105 transition-transform">
+            {/* --- NEW EXPANDED FOOTER --- */}
+            <footer className={`mt-auto border-t py-10 px-4 md:px-8 backdrop-blur-md ${activeTheme.border} bg-black/10`}>
+              <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center md:items-start gap-8">
+                
+                {/* Brand & Creator Blurb */}
+                <div className="flex flex-col items-center md:items-start max-w-sm text-center md:text-left">
+                  <div className="flex items-center gap-2 mb-3 group cursor-pointer">
                     <Zap className={`w-5 h-5 ${activeTheme.iconActive}`} />
                     <span className={`font-bold text-lg ${activeTheme.text}`}>Utility Forge</span>
                   </div>
-                  <p className={`text-sm ${activeTheme.subtext}`}>© 2026 Designed & Engineered by Eyrae.</p>
+                  <p className={`text-sm leading-relaxed mb-4 ${activeTheme.subtext}`}>
+                    Engineered from scratch by Eyrae. A 100% local, serverless toolkit designed for speed, privacy, and beautiful UX.
+                  </p>
+                  <p className={`text-xs font-semibold tracking-wider uppercase ${activeTheme.subtext}`}>
+                    © 2026 Eyrae Labs
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap justify-center gap-6 md:gap-8">
-                  <a href="mailto:contact.tusharshah@gmail.com" className={`flex items-center gap-2 text-sm font-semibold transition-all duration-300 hover:-translate-y-1 ${activeTheme.subtext} hover:text-white`}>
-                    <MessageSquare className="w-4 h-4" /> Feedback
-                  </a>
-                  <a href="mailto:contact.tusharshah@gmail.com" className={`flex items-center gap-2 text-sm font-semibold transition-all duration-300 hover:-translate-y-1 ${activeTheme.subtext} hover:text-white`}>
-                    <Mail className="w-4 h-4" /> Contact
-                  </a>
-                  <Link to="/privacy" className={`flex items-center gap-2 text-sm font-semibold transition-all duration-300 hover:-translate-y-1 ${activeTheme.subtext} hover:text-white`}>
-                    <Shield className="w-4 h-4" /> Privacy Policy
-                  </Link>
+                {/* Socials & Links */}
+                <div className="flex flex-col items-center md:items-end gap-5">
+                  <div className="flex flex-wrap justify-center gap-4 md:gap-6">
+                    <a href="https://eyrae-portfolio.netlify.app" target="_blank" rel="noreferrer" className={`flex items-center gap-2 text-sm font-semibold transition-all duration-300 hover:-translate-y-1 ${activeTheme.subtext} hover:text-white`}>
+                      <User className="w-4 h-4" /> About Creator
+                    </a>
+                    <a href="https://github.com/Eyraee" target="_blank" rel="noreferrer" className={`flex items-center gap-2 text-sm font-semibold transition-all duration-300 hover:-translate-y-1 ${activeTheme.subtext} hover:text-white`}>
+                      <GithubIcon className="w-4 h-4" /> GitHub
+                    </a>
+                    <a href="https://linkedin.com/in/eyrae" target="_blank" rel="noreferrer" className={`flex items-center gap-2 text-sm font-semibold transition-all duration-300 hover:-translate-y-1 ${activeTheme.subtext} hover:text-white`}>
+                      <LinkedinIcon className="w-4 h-4" /> LinkedIn
+                    </a>
+                    <a href="https://ko-fi.com/eyrae" target="_blank" rel="noreferrer" className={`flex items-center gap-2 text-sm font-semibold transition-all duration-300 hover:-translate-y-1 text-rose-400 hover:text-rose-300 drop-shadow-md`}>
+                      <Coffee className="w-4 h-4" /> Buy me a Coffee
+                    </a>
+                  </div>
+                  
+                  <div className="flex gap-6 mt-1">
+                    <a href="mailto:contact.tusharshah@gmail.com" className={`flex items-center gap-2 text-xs font-semibold transition-colors duration-300 ${activeTheme.subtext} hover:text-white`}>
+                      <Mail className="w-3.5 h-3.5" /> Support / Feedback
+                    </a>
+                    <Link to="/privacy" className={`flex items-center gap-2 text-xs font-semibold transition-colors duration-300 ${activeTheme.subtext} hover:text-white`}>
+                      <Shield className="w-3.5 h-3.5" /> Privacy Policy
+                    </Link>
+                  </div>
                 </div>
+
               </div>
             </footer>
+            {/* --------------------------- */}
+
           </div>
         </main>
         
-        {/* GLOBAL COMMAND PALETTE INJECTED HERE */}
         <CommandPalette isOpen={isSearchOpen} setIsOpen={setIsSearchOpen} />
-
-        {/* FIRST-TIME WELCOME EXPERIENCE INJECTED HERE */}
         <WelcomeModal />
 
       </div>
